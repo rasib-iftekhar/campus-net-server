@@ -10,12 +10,17 @@ const mongoUri = process.env.MONGODB_URI;
 if (!mongoUri) {
   throw new Error("Missing required environment variable: MONGODB_URI");
 }
+const authSecret = process.env.BETTER_AUTH_SECRET;
+if (!authSecret) {
+  throw new Error("Missing required environment variable: BETTER_AUTH_SECRET");
+}
 
 const client = new MongoClient(mongoUri);
 await client.connect();
 
 const db = client.db("campus-net");
 const auth = betterAuth({
+  secret: authSecret,
   baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
   database: mongodbAdapter(db, { client }),
   emailAndPassword: { enabled: true },
